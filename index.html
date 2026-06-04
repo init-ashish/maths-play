@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Drill → Bank Exam Ready</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1a1a2e;
+            --paper: #fefcf7;
+            --rule: #e8e2d5;
+            --accent: #e63946;
+            --blue: #457b9d;
+            --green: #2d6a4f;
+            --gold: #f4a261;
+            --purple: #7b2d8b;
+            --teal: #0a9396;
+            --orange: #e85d04;
+            --light: #f1faee;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Baloo 2', cursive; background: var(--paper); min-height: 100vh; color: var(--ink); }
+        .notebook-bg {
+            background-image:
+                repeating-linear-gradient(transparent, transparent 39px, var(--rule) 39px, var(--rule) 40px),
+                linear-gradient(90deg, #f9a8a8 0px, #f9a8a8 3px, transparent 3px, transparent 60px);
+        }
+        .page { max-width: 700px; margin: 0 auto; padding: 20px 16px 60px; }
+        h1.brand { font-size: 2rem; font-weight: 800; color: var(--ink); border-bottom: 4px double var(--rule); padding-bottom: 10px; margin-bottom: 24px; }
+        h1.brand span { color: var(--accent); }
+        .card { background: white; border: 2px solid var(--ink); border-radius: 4px; box-shadow: 6px 6px 0 var(--ink); padding: 22px; margin-bottom: 18px; }
+        .hidden { display: none !important; }
+
+        /* ── Section Tabs ── */
+        .section-tabs { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 18px; }
+        .tab-btn {
+            padding: 14px 8px; font-family: 'Baloo 2', cursive; font-size: 0.9rem; font-weight: 700;
+            border: 2px solid #ccc; border-radius: 4px; cursor: pointer; background: white; transition: all 0.15s; text-align: center; line-height: 1.3;
+        }
+        .tab-btn.active { border-color: var(--ink); background: var(--ink); color: white; box-shadow: 3px 3px 0 var(--accent); }
+        .tab-btn .tab-icon { font-size: 1.4rem; display: block; }
+        .tab-btn .tab-sub { font-size: 0.72rem; font-weight: 400; opacity: 0.8; display: block; margin-top: 2px; }
+
+        /* mode/difficulty sub-buttons */
+        .sub-grid { display: grid; gap: 10px; margin-bottom: 18px; }
+        .sub-grid.cols2 { grid-template-columns: 1fr 1fr; }
+        .sub-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+        .sub-btn {
+            padding: 14px 8px; font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 700;
+            border: 2px solid #ccc; border-radius: 4px; cursor: pointer; background: white; transition: all 0.15s; text-align: center;
+        }
+        .sub-btn.active { border-color: var(--ink); background: var(--ink); color: white; box-shadow: 3px 3px 0 var(--accent); }
+        .diff-easy.active  { background: var(--green);   border-color: var(--green);   box-shadow: 3px 3px 0 var(--ink); }
+        .diff-medium.active{ background: var(--orange);  border-color: var(--orange);  box-shadow: 3px 3px 0 var(--ink); }
+        .diff-hard.active  { background: var(--accent);  border-color: var(--accent);  box-shadow: 3px 3px 0 var(--ink); }
+
+        .q-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 20px; }
+        .q-btn { padding: 14px 8px; font-family: 'Baloo 2',cursive; font-size: 1.2rem; font-weight: 700; border: 2px solid #ccc; border-radius: 4px; cursor: pointer; background: white; transition: all 0.15s; }
+        .q-btn.active { border-color: var(--ink); background: var(--ink); color: white; box-shadow: 3px 3px 0 var(--accent); }
+
+        .field-label { display: block; font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: var(--ink); }
+
+        .start-btn {
+            width: 100%; padding: 18px; font-family: 'Baloo 2',cursive; font-size: 1.4rem; font-weight: 800;
+            background: var(--accent); color: white; border: 2px solid var(--ink); border-radius: 4px;
+            cursor: pointer; box-shadow: 5px 5px 0 var(--ink); transition: all 0.1s; letter-spacing: 1px;
+        }
+        .start-btn:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 var(--ink); }
+        .start-btn:active { transform: translate(3px,3px); box-shadow: 2px 2px 0 var(--ink); }
+
+        /* info badge */
+        .info-tag {
+            display: inline-block; padding: 4px 12px; border-radius: 2px; font-size: 0.78rem; font-weight: 700;
+            margin-left: 8px; vertical-align: middle;
+        }
+        .tag-speed { background: #fee2e2; color: #991b1b; }
+        .tag-easy  { background: #d1fae5; color: #065f46; }
+        .tag-med   { background: #fef3c7; color: #92400e; }
+        .tag-hard  { background: #ede9fe; color: #4c1d95; }
+
+        /* ── Quiz HUD ── */
+        .hud { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+        .timer-ring {
+            width: 60px; height: 60px; border-radius: 50%; border: 4px solid var(--accent);
+            background: white; display: flex; align-items: center; justify-content: center;
+            font-family: 'JetBrains Mono',monospace; font-size: 1.4rem; font-weight: 700; color: var(--accent); transition: background 0.3s;
+        }
+        .timer-ring.urgent { background: var(--accent); color: white; animation: pulse 0.4s infinite alternate; }
+        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+        .q-counter { font-family: 'JetBrains Mono',monospace; font-size: 0.95rem; font-weight: 700; color: var(--blue); background: var(--light); padding: 8px 14px; border: 2px solid var(--blue); border-radius: 4px; }
+        .mode-tag { font-size: 0.78rem; font-weight: 700; padding: 6px 12px; border-radius: 2px; border: 2px solid var(--ink); }
+
+        .problem-box {
+            min-height: 110px; display: flex; align-items: center; justify-content: center;
+            font-family: 'JetBrains Mono',monospace; font-size: 2.8rem; font-weight: 700; text-align: center;
+            color: var(--ink); padding: 10px 0; border-bottom: 3px dashed var(--rule); margin-bottom: 18px;
+            flex-wrap: wrap; gap: 10px;
+        }
+        .problem-box.large { font-size: 3.5rem; }
+        .problem-box .q-mark { color: var(--accent); }
+        .problem-box .diff-label { font-size: 0.8rem; font-weight: 700; color: #888; display: block; width: 100%; text-align: center; margin-bottom: 4px; font-family: 'Baloo 2',cursive; }
+
+        .ans-input {
+            width: 100%; font-family: 'JetBrains Mono',monospace; font-size: 3.5rem; font-weight: 700;
+            text-align: center; border: none; border-bottom: 4px solid var(--ink); outline: none;
+            background: transparent; color: var(--blue); padding: 8px 0; margin-bottom: 20px;
+        }
+        .btn-row { display: flex; gap: 12px; }
+        .submit-btn {
+            flex: 1; padding: 16px; font-family: 'Baloo 2',cursive; font-size: 1.1rem; font-weight: 800;
+            background: var(--blue); color: white; border: 2px solid var(--ink); border-radius: 4px;
+            cursor: pointer; box-shadow: 4px 4px 0 var(--ink); transition: all 0.1s;
+        }
+        .submit-btn:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--ink); }
+        .skip-btn { padding: 16px 24px; font-family: 'Baloo 2',cursive; font-size: 1rem; font-weight: 700; background: white; border: 2px solid #ccc; border-radius: 4px; cursor: pointer; }
+        .skip-btn:hover { border-color: var(--ink); }
+
+        .progress-track { height: 8px; background: var(--rule); border-radius: 4px; margin-bottom: 18px; border: 1px solid var(--ink); }
+        .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s; }
+
+        /* ── Results ── */
+        .score-hero { text-align: center; padding: 16px 0 8px; }
+        .score-big { font-size: 4rem; font-weight: 800; font-family: 'JetBrains Mono',monospace; line-height: 1; }
+        .score-label { font-size: 1rem; color: #666; margin-top: 4px; }
+        .score-pct { display: inline-block; margin-top: 10px; padding: 6px 20px; border-radius: 2px; font-weight: 700; font-size: 1.1rem; }
+
+        .review-item { border: 2px solid var(--ink); border-radius: 4px; padding: 14px; margin-bottom: 12px; }
+        .review-item.correct { border-left: 6px solid #2d6a4f; }
+        .review-item.wrong   { border-left: 6px solid var(--accent); }
+        .review-item.skipped { border-left: 6px solid #aaa; }
+        .review-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .review-q { font-family: 'JetBrains Mono',monospace; font-size: 0.95rem; font-weight: 700; }
+        .status-badge { font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 2px; white-space: nowrap; flex-shrink: 0; margin-left: 8px; }
+        .badge-correct { background: #d1fae5; color: #065f46; }
+        .badge-wrong   { background: #fee2e2; color: #991b1b; }
+        .badge-skipped { background: #f3f4f6; color: #6b7280; }
+
+        .calc-steps { background: #fffbeb; border: 1px dashed #d97706; border-radius: 3px; padding: 10px 12px; margin-top: 8px; font-family: 'JetBrains Mono',monospace; font-size: 0.8rem; line-height: 1.9; }
+        .calc-steps .step-line { color: #444; }
+        .calc-steps .ans-line  { color: var(--green); font-weight: 700; font-size: 0.88rem; border-top: 1px solid #d97706; margin-top: 4px; padding-top: 4px; }
+        .calc-steps .your-line { color: var(--accent); }
+        .calc-label { font-size: 0.7rem; font-weight: 700; color: #d97706; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+
+        /* ── Bonus Banner ── */
+        .bonus-banner { background: var(--gold); border: 2px solid var(--ink); border-radius: 4px; padding: 16px 20px; box-shadow: 5px 5px 0 var(--ink); text-align: center; margin-bottom: 18px; }
+        .bonus-banner h2 { font-size: 1.4rem; font-weight: 800; }
+        .bonus-banner p { font-size: 0.88rem; margin-top: 4px; }
+
+        .action-row { display: flex; gap: 12px; margin-top: 18px; }
+        .action-btn { flex: 1; padding: 14px; font-family: 'Baloo 2',cursive; font-size: 1rem; font-weight: 700; border: 2px solid var(--ink); border-radius: 4px; cursor: pointer; box-shadow: 4px 4px 0 var(--ink); transition: all 0.1s; }
+        .action-btn:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--ink); }
+        .btn-primary { background: var(--ink); color: white; }
+        .btn-secondary { background: white; }
+        .btn-bonus { background: var(--gold); }
+
+        /* ── Speed mode pulse ring ── */
+        .speed-warning { background: #fff0f0; border: 2px dashed var(--accent); border-radius: 4px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.88rem; font-weight: 700; color: var(--accent); text-align: center; }
+
+        /* diff pill on question */
+        .diff-pill { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 2px; margin-bottom: 8px; }
+        .pill-easy   { background: #d1fae5; color: #065f46; }
+        .pill-medium { background: #fef3c7; color: #92400e; }
+        .pill-hard   { background: #ede9fe; color: #4c1d95; }
+        .pill-speed  { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body class="notebook-bg">
+<div class="page">
+
+<h1 class="brand">✏️ Math Drill <span>→</span> Bank Exam Ready</h1>
+
+<!-- ══════════════════════════════════════════
+     START SCREEN
+══════════════════════════════════════════ -->
+<div id="start-screen">
+  <div class="card">
+    <label class="field-label">📚 Choose Practice Section</label>
+    <div class="section-tabs">
+
+      <button class="tab-btn active" id="tab-mixed" onclick="selectSection('mixed')">
+        <span class="tab-icon">➕➖</span>
+        Mixed +/−
+        <span class="tab-sub">3-digit add/subtract · 35 sec</span>
+      </button>
+
+      <button class="tab-btn" id="tab-speed" onclick="selectSection('speed')">
+        <span class="tab-icon">⚡</span>
+        Speed Difference
+        <span class="tab-sub">2-digit subtraction · 5 sec</span>
+      </button>
+
+      <button class="tab-btn" id="tab-series-easy" onclick="selectSection('series-easy')">
+        <span class="tab-icon">🟢</span>
+        Series — Easy
+        <span class="tab-sub">Simple patterns · 20 sec</span>
+      </button>
+
+      <button class="tab-btn" id="tab-series-medium" onclick="selectSection('series-medium')">
+        <span class="tab-icon">🟡</span>
+        Series — Medium
+        <span class="tab-sub">Bank level · 30 sec</span>
+      </button>
+
+      <button class="tab-btn" id="tab-series-hard" onclick="selectSection('series-hard')">
+        <span class="tab-icon">🔴</span>
+        Series — Hard
+        <span class="tab-sub">SBI PO / IBPS PO · 40 sec</span>
+      </button>
+
+    </div>
+
+    <!-- Speed mode note -->
+    <div id="speed-note" class="speed-warning hidden">
+      ⚡ Only 5 seconds per question! Find the difference between two 2-digit numbers instantly.
+    </div>
+
+    <!-- Series difficulty note -->
+    <div id="series-note" class="hidden" style="background:#f0f4ff;border:2px dashed var(--blue);border-radius:4px;padding:10px 14px;margin-bottom:14px;font-size:0.85rem;color:var(--blue);font-weight:700;text-align:center;"></div>
+
+    <label class="field-label">Number of Questions</label>
+    <div class="q-grid">
+      <button class="q-btn" onclick="selectQ(20)">20</button>
+      <button class="q-btn" onclick="selectQ(30)">30</button>
+      <button class="q-btn" onclick="selectQ(40)">40</button>
+      <button class="q-btn" onclick="selectQ(50)">50</button>
+    </div>
+
+    <button class="start-btn" onclick="startQuiz()">▶ START PRACTICE</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     QUIZ SCREEN
+══════════════════════════════════════════ -->
+<div id="quiz-screen" class="hidden">
+  <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="card">
+    <div class="hud">
+      <div class="timer-ring" id="timer">35</div>
+      <div class="q-counter" id="q-counter">Q1 / 20</div>
+      <div class="mode-tag" id="mode-tag">Mixed</div>
+    </div>
+    <div id="diff-pill-area"></div>
+    <div class="problem-box" id="problem"></div>
+    <input class="ans-input" id="answer-input" type="number" placeholder="?" autocomplete="off"
+           onkeydown="if(event.key==='Enter') submitAnswer()">
+    <div class="btn-row">
+      <button class="submit-btn" onclick="submitAnswer()">✔ SUBMIT</button>
+      <button class="skip-btn" onclick="skipQuestion()">SKIP →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     RESULTS SCREEN
+══════════════════════════════════════════ -->
+<div id="results-screen" class="hidden">
+  <div class="card score-hero">
+    <div class="score-big" id="score-display">—</div>
+    <div class="score-label">out of <span id="total-display">—</span> questions</div>
+    <div id="score-pct-badge" class="score-pct"></div>
+  </div>
+  <div class="bonus-banner">
+    <h2>🎯 5-Question Bonus Round!</h2>
+    <p>Targeted questions from your weak areas</p>
+    <button class="action-btn btn-bonus" style="margin-top:12px;box-shadow:3px 3px 0 #7c5612;" onclick="startBonus()">▶ Start Bonus Round</button>
+  </div>
+  <div class="card">
+    <label class="field-label">📋 Detailed Review (with working)</label>
+    <div id="review-list"></div>
+  </div>
+  <div class="action-row">
+    <button class="action-btn btn-primary" onclick="restartQuiz()">↺ Again</button>
+    <button class="action-btn btn-secondary" onclick="location.reload()">🏠 Home</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     BONUS SCREEN
+══════════════════════════════════════════ -->
+<div id="bonus-screen" class="hidden">
+  <div class="bonus-banner">
+    <h2>⚡ Bonus Round</h2>
+    <p id="bonus-counter-text">Question 1 of 5</p>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="bonus-progress" style="width:0%"></div></div>
+  <div class="card">
+    <div class="hud">
+      <div class="timer-ring" id="bonus-timer">35</div>
+      <div class="q-counter" id="bonus-q-counter">Q1 / 5</div>
+    </div>
+    <div class="problem-box" id="bonus-problem"></div>
+    <input class="ans-input" id="bonus-input" type="number" placeholder="?" autocomplete="off"
+           onkeydown="if(event.key==='Enter') submitBonus()">
+    <div class="btn-row">
+      <button class="submit-btn" onclick="submitBonus()">✔ SUBMIT</button>
+      <button class="skip-btn" onclick="skipBonus()">SKIP →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     BONUS RESULTS
+══════════════════════════════════════════ -->
+<div id="bonus-results-screen" class="hidden">
+  <div class="card score-hero">
+    <div style="font-size:1.8rem;margin-bottom:6px">⚡ Bonus Round Results</div>
+    <div class="score-big" id="bonus-score-display">—</div>
+    <div class="score-label">out of 5 bonus questions</div>
+  </div>
+  <div class="card">
+    <label class="field-label">📋 Bonus Review</label>
+    <div id="bonus-review-list"></div>
+  </div>
+  <div class="action-row">
+    <button class="action-btn btn-primary" onclick="restartQuiz()">↺ New Session</button>
+    <button class="action-btn btn-secondary" onclick="location.reload()">🏠 Home</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let section = 'mixed';      // mixed | speed | series-easy | series-medium | series-hard
+let totalQ  = 20;
+let questions = [], currentIdx = 0, score = 0;
+let timerInterval = null, timeLeft = 35;
+let bonusQuestions = [], bonusIdx = 0, bonusScore = 0;
+let bonusTimerInterval = null, bonusTimeLeft = 35;
+
+// Timer per section
+const SECTION_TIME = { 'mixed': 35, 'speed': 5, 'series-easy': 20, 'series-medium': 30, 'series-hard': 40 };
+const SECTION_LABEL = { 'mixed': '➕➖ Mixed', 'speed': '⚡ Speed', 'series-easy': '🟢 Easy Series', 'series-medium': '🟡 Medium Series', 'series-hard': '🔴 Hard Series' };
+const DIFF_PILL_HTML = { 'series-easy': '<span class="diff-pill pill-easy">EASY · 20s</span>', 'series-medium': '<span class="diff-pill pill-medium">MEDIUM · 30s</span>', 'series-hard': '<span class="diff-pill pill-hard">HARD · 40s</span>', 'speed': '<span class="diff-pill pill-speed">SPEED · 5s</span>', 'mixed': '' };
+
+// ─────────────────────────────────────────────
+//  SETUP
+// ─────────────────────────────────────────────
+window.onload = () => { selectQ(20); };
+
+function selectSection(s) {
+    section = s;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + s).classList.add('active');
+    const speedNote = document.getElementById('speed-note');
+    const seriesNote = document.getElementById('series-note');
+    speedNote.classList.toggle('hidden', s !== 'speed');
+    if (s === 'series-easy' || s === 'series-medium' || s === 'series-hard') {
+        const lvl = s.replace('series-','');
+        const times = { easy: '20', medium: '30', hard: '40' };
+        const descs = { easy: 'Arithmetic progressions, simple doubling, basic squares — great for SBI Clerk / IBPS Clerk.', medium: 'Mixed patterns, alternating series, square+cube combos — SBI PO / IBPS PO level.', hard: 'Complex multi-operation chains, mixed cube-square, tricky alternating — IBPS PO Mains / SBI PO Mains.' };
+        seriesNote.innerHTML = `⏱ ${times[lvl]} seconds per question &nbsp;|&nbsp; ${descs[lvl]}`;
+        seriesNote.classList.remove('hidden');
+    } else {
+        seriesNote.classList.add('hidden');
+    }
+}
+
+function selectQ(n) {
+    totalQ = n;
+    document.querySelectorAll('.q-btn').forEach(b => b.classList.toggle('active', parseInt(b.textContent) === n));
+}
+
+// ─────────────────────────────────────────────
+//  GENERATORS
+// ─────────────────────────────────────────────
+function rnd(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+
+/* ── 3-digit Mixed +/- ── */
+function generateMixed() {
+    let a = rnd(100, 999), b = rnd(100, 999);
+    const isAdd = Math.random() > 0.5;
+    if (!isAdd && a < b) [a, b] = [b, a];
+    const correct = isAdd ? a + b : a - b;
+    const steps = isAdd ? addSteps(a, b, correct) : subSteps(a, b, correct);
+    return { type: 'basic', a, b, op: isAdd ? '+' : '-', correct, steps, userAnswer: null };
+}
+
+function addSteps(a, b, correct) {
+    const [aH, aT, aO] = digits(a), [bH, bT, bO] = digits(b);
+    let lines = [`  ${a}`, `+ ${b}`, '─────────'];
+    let c = 0;
+    const o = aO + bO; c = Math.floor(o/10);
+    lines.push(`Ones:  ${aO}+${bO}=${o}${c?` → write ${o%10}, carry ${c}`:''}`);
+    const t = aT + bT + c; const c2 = Math.floor(t/10);
+    lines.push(`Tens:  ${aT}+${bT}${c?`+${c}(carry)`:``}=${t}${c2?` → write ${t%10}, carry ${c2}`:''}`);
+    const h = aH + bH + c2;
+    lines.push(`Hundreds: ${aH}+${bH}${c2?`+${c2}(carry)`:``}=${h}`);
+    lines.push(`ANSWER: ${correct}`);
+    return lines;
+}
+
+function subSteps(a, b, correct) {
+    const [aH, aT, aO] = digits(a), [bH, bT, bO] = digits(b);
+    let lines = [`  ${a}`, `− ${b}`, '─────────'];
+    let bT1 = 0, bH1 = 0;
+    let oA = aO, oB = bO;
+    if (oA < oB) { oA += 10; bT1 = 1; }
+    lines.push(`Ones:  ${aO}${bT1?`(+10→${oA})`:``}−${oB}=${oA-oB}`);
+    let tA = aT - bT1, tB = bT;
+    if (tA < tB) { tA += 10; bH1 = 1; }
+    lines.push(`Tens:  ${aT}${bT1?`−1=${aT-bT1}`:``}${bH1?`(+10→${tA})`:``}−${tB}=${tA-tB}`);
+    let hA = aH - bH1, hB = bH;
+    lines.push(`Hundreds: ${aH}${bH1?`−1=${hA}`:``}−${hB}=${hA-hB}`);
+    lines.push(`ANSWER: ${correct}`);
+    return lines;
+}
+
+function digits(n) { return [Math.floor(n/100), Math.floor((n%100)/10), n%10]; }
+
+/* ── 2-digit Speed Difference ── */
+function generateSpeed() {
+    let a = rnd(10, 99), b = rnd(10, 99);
+    if (a === b) b = b === 99 ? 10 : b + 1;
+    const bigger = Math.max(a, b), smaller = Math.min(a, b);
+    const correct = bigger - smaller;
+    const [bH, bO] = [Math.floor(bigger/10), bigger%10];
+    const [sH, sO] = [Math.floor(smaller/10), smaller%10];
+    let lines = [`${bigger} − ${smaller}`, '──────'];
+    let carry = 0;
+    let oRes = bO - sO;
+    if (oRes < 0) { oRes += 10; carry = 1; }
+    lines.push(`Ones: ${bO}${carry?`(+10)`:``}−${sO}=${oRes}`);
+    lines.push(`Tens: ${bH}${carry?`−1=${bH-1}`:``}−${sH}=${bH-carry-sH}`);
+    lines.push(`ANSWER: ${correct}`);
+    return { type: 'speed', a: bigger, b: smaller, op: '−', correct, steps: lines, userAnswer: null };
+}
+
+/* ── EASY Series (arithmetic, doubling, simple squares) ── */
+function generateSeriesEasy() {
+    const fns = [
+        () => {  // AP simple
+            const a = rnd(2, 30), d = rnd(3, 15);
+            const s = [a, a+d, a+2*d, a+3*d, a+4*d];
+            return { series: s.slice(0,4), next: s[4], pattern: `AP: +${d} each time`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `Common difference = ${d}`, `${s[3]} + ${d} = ${s[4]}`, `ANSWER: ${s[4]}`] };
+        },
+        () => {  // Doubling
+            const a = rnd(2, 16);
+            const s = [a, a*2, a*4, a*8, a*16];
+            return { series: s.slice(0,4), next: s[4], pattern: `×2 each term`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `Pattern: multiply by 2`, `${s[0]}×2=${s[1]}, ${s[1]}×2=${s[2]}, ${s[2]}×2=${s[3]}`, `Next: ${s[3]}×2=${s[4]}`, `ANSWER: ${s[4]}`] };
+        },
+        () => {  // Simple squares 1–10
+            const a = rnd(1, 9);
+            const s = [a**2, (a+1)**2, (a+2)**2, (a+3)**2, (a+4)**2];
+            return { series: s.slice(0,4), next: s[4], pattern: `n² sequence`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `${a}²=${a**2}, ${a+1}²=${(a+1)**2}, ${a+2}²=${(a+2)**2}, ${a+3}²=${(a+3)**2}`, `Next: ${a+4}²=${(a+4)**2}`, `ANSWER: ${(a+4)**2}`] };
+        },
+        () => {  // +constant starting from low
+            const a = rnd(5, 50), d = rnd(10, 25);
+            const s = [a, a+d, a+2*d, a+3*d, a+4*d];
+            return { series: s.slice(0,4), next: s[4], pattern: `AP: +${d}`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `Each term increases by ${d}`, `${s[3]} + ${d} = ${s[4]}`, `ANSWER: ${s[4]}`] };
+        },
+        () => {  // ×3
+            const a = rnd(1, 8);
+            const s = [a, a*3, a*9, a*27, a*81];
+            return { series: s.slice(0,4), next: s[4], pattern: `×3 (geometric)`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `Multiply by 3 each time`, `${s[2]}×3=${s[3]}, ${s[3]}×3=${s[4]}`, `ANSWER: ${s[4]}`] };
+        },
+    ];
+    const p = fns[Math.floor(Math.random()*fns.length)]();
+    return { type: 'series', difficulty: 'easy', series: p.series, correct: p.next, pattern: p.pattern, steps: p.steps, userAnswer: null };
+}
+
+/* ── MEDIUM Series ── */
+function generateSeriesMedium() {
+    const fns = [
+        () => {  // Double diff
+            const a = rnd(5, 50), d1 = rnd(5, 20), d2 = rnd(3, 8);
+            let s = [a], d = d1;
+            for (let i = 1; i < 5; i++) { s.push(s[i-1]+d); d += d2; }
+            const diffs = s.slice(1).map((v,i) => v - s[i]);
+            return { series: s.slice(0,4), next: s[4], pattern: `Double diff (+${d2}/step)`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `Differences: ${diffs.slice(0,3).join(', ')} (each +${d2})`, `Next diff: ${diffs[2]+d2}`, `${s[3]} + ${diffs[2]+d2} = ${s[4]}`, `ANSWER: ${s[4]}`] };
+        },
+        () => {  // ×n + c
+            const a = rnd(5, 30), m = rnd(2,3), c = rnd(3,15);
+            let s = [a];
+            for (let i = 1; i < 5; i++) s.push(s[i-1]*m+c);
+            return { series: s.slice(0,4), next: s[4], pattern: `×${m} +${c}`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `Rule: ×${m} then +${c}`, `${s[2]}×${m}+${c}=${s[3]}, ${s[3]}×${m}+${c}=${s[4]}`, `ANSWER: ${s[4]}`] };
+        },
+        () => {  // Alternating +a -b
+            const a = rnd(20, 70), add = rnd(10, 30), sub = rnd(5, 15);
+            const s = [a, a+add, a+add-sub, a+add-sub+add, a+add-sub+add-sub];
+            return { series: s.slice(0,4), next: s[4], pattern: `Alt +${add} −${sub}`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `Alternating: +${add}, −${sub}, +${add}, −${sub}...`, `${s[3]} − ${sub} = ${s[4]}`, `ANSWER: ${s[4]}`] };
+        },
+        () => {  // n² + k
+            const a = rnd(2, 10), k = rnd(2, 20);
+            const s = [a**2+k, (a+1)**2+k, (a+2)**2+k, (a+3)**2+k, (a+4)**2+k];
+            return { series: s.slice(0,4), next: s[4], pattern: `n²+${k}`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `Pattern: n²+${k}`, `${a+4}²+${k} = ${(a+4)**2}+${k} = ${s[4]}`, `ANSWER: ${s[4]}`] };
+        },
+        () => {  // cubes
+            const a = rnd(2, 8);
+            const s = [a**3, (a+1)**3, (a+2)**3, (a+3)**3, (a+4)**3];
+            return { series: s.slice(0,4), next: s[4], pattern: `n³ cubes`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `${a}³=${a**3}, ${a+1}³=${(a+1)**3}, ${a+2}³=${(a+2)**3}, ${a+3}³=${(a+3)**3}`, `Next: ${a+4}³=${(a+4)**3}`, `ANSWER: ${(a+4)**3}`] };
+        },
+    ];
+    const p = fns[Math.floor(Math.random()*fns.length)]();
+    return { type: 'series', difficulty: 'medium', series: p.series, correct: p.next, pattern: p.pattern, steps: p.steps, userAnswer: null };
+}
+
+/* ── HARD Series ── */
+function generateSeriesHard() {
+    const fns = [
+        () => {  // n² + n
+            const a = rnd(3, 12);
+            const val = n => n*n + n;
+            const s = [val(a), val(a+1), val(a+2), val(a+3), val(a+4)];
+            return { series: s.slice(0,4), next: s[4], pattern: `n²+n`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `n²+n = n(n+1)`, `${a}×${a+1}=${s[0]}, ${a+1}×${a+2}=${s[1]}, ...`, `${a+4}×${a+5}=${s[4]}`, `ANSWER: ${s[4]}`] };
+        },
+        () => {  // ×2+1, ×2+2, ... pattern shift
+            const a = rnd(5, 20);
+            let s = [a], adds = [1,2,3,4];
+            s.push(s[0]*2+adds[0]); s.push(s[1]*2+adds[1]); s.push(s[2]*2+adds[2]); s.push(s[3]*2+adds[3]);
+            return { series: s.slice(0,4), next: s[4], pattern: `×2+(n) rising add`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `Rule: ×2+1, ×2+2, ×2+3, ×2+4`, `${s[0]}×2+1=${s[1]}, ${s[1]}×2+2=${s[2]}, ${s[2]}×2+3=${s[3]}`, `${s[3]}×2+4=${s[4]}`, `ANSWER: ${s[4]}`] };
+        },
+        () => {  // n² − n³ interleaved two-series
+            const a = rnd(2, 7), b = rnd(2, 7);
+            const s = [a**2, b**3, (a+1)**2, (b+1)**3, (a+2)**2, (b+2)**3];
+            return { series: s.slice(0,4), next: s[4], pattern: `Interleaved n² & n³`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `Two interleaved series:`, `Odd positions (squares): ${a}²=${s[0]}, ${a+1}²=${s[2]}, next: ${a+2}²=${s[4]}`, `Even positions (cubes): ${b}³=${s[1]}, ${b+1}³=${s[3]}`, `ANSWER: ${s[4]}`] };
+        },
+        () => {  // prime number sequence gap
+            const primes = [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47];
+            const start = rnd(0, 8);
+            const s = primes.slice(start, start+5);
+            return { series: s.slice(0,4), next: s[4], pattern: `Prime numbers`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `These are consecutive prime numbers`, `After ${s[3]}, next prime is ${s[4]}`, `ANSWER: ${s[4]}`] };
+        },
+        () => {  // (n²+k) alternating +/−
+            const a = rnd(3, 10), add = rnd(15, 40), sub = rnd(8, 20);
+            let s = [a**2];
+            let dir = 1;
+            for (let i = 1; i < 5; i++) { s.push(s[i-1] + (dir > 0 ? add : -sub)); dir *= -1; }
+            return { series: s.slice(0,4), next: s[4], pattern: `Starts at n² then alt +${add}/−${sub}`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `Starts: ${a}²=${a**2}`, `Then alternates: +${add}, −${sub}, +${add}, −${sub}`, `${s[3]} + ${add} = ${s[4]}`, `ANSWER: ${s[4]}`] };
+        },
+        () => {  // Fibonacci-like
+            const a = rnd(2, 15), b = rnd(5, 20);
+            const s = [a, b, a+b, a+2*b, 2*a+3*b, 3*a+5*b];
+            return { series: s.slice(0,4), next: s[4], pattern: `Fibonacci-style (each = sum of prev 2)`,
+                steps: [`Series: ${s.slice(0,4).join(', ')}, ?`, `Each term = sum of previous two`, `${s[0]}+${s[1]}=${s[2]}, ${s[1]}+${s[2]}=${s[3]}, ${s[2]}+${s[3]}=${s[4]}`, `ANSWER: ${s[4]}`] };
+        },
+    ];
+    const p = fns[Math.floor(Math.random()*fns.length)]();
+    return { type: 'series', difficulty: 'hard', series: p.series, correct: p.next, pattern: p.pattern, steps: p.steps, userAnswer: null };
+}
+
+function genQ() {
+    if (section === 'mixed')         return generateMixed();
+    if (section === 'speed')         return generateSpeed();
+    if (section === 'series-easy')   return generateSeriesEasy();
+    if (section === 'series-medium') return generateSeriesMedium();
+    if (section === 'series-hard')   return generateSeriesHard();
+}
+
+// ─────────────────────────────────────────────
+//  QUIZ FLOW
+// ─────────────────────────────────────────────
+function startQuiz() {
+    questions = Array.from({ length: totalQ }, genQ);
+    currentIdx = 0; score = 0;
+    show('quiz-screen'); hide('start-screen');
+    document.getElementById('mode-tag').textContent = SECTION_LABEL[section];
+    loadQuestion();
+}
+
+function loadQuestion() {
+    if (currentIdx >= questions.length) return showResults();
+    const q = questions[currentIdx];
+    document.getElementById('q-counter').textContent = `Q${currentIdx+1} / ${totalQ}`;
+    document.getElementById('progress-fill').style.width = `${(currentIdx/totalQ)*100}%`;
+    document.getElementById('diff-pill-area').innerHTML = DIFF_PILL_HTML[section] || '';
+    const pb = document.getElementById('problem');
+    if (q.type === 'series') {
+        pb.innerHTML = q.series.join(' ,  ') + ' , <span class="q-mark">?</span>';
+    } else if (q.type === 'speed') {
+        pb.innerHTML = `${q.a}  −  ${q.b}  =`;
+    } else {
+        pb.textContent = `${q.a}  ${q.op}  ${q.b}  =`;
+    }
+    document.getElementById('answer-input').value = '';
+    document.getElementById('answer-input').focus();
+    const t = SECTION_TIME[section];
+    startTimer('timer', t, () => autoSkip());
+}
+
+function submitAnswer() {
+    clearTimer();
+    const val = parseInt(document.getElementById('answer-input').value);
+    const q = questions[currentIdx];
+    q.userAnswer = isNaN(val) ? null : val;
+    if (q.userAnswer === q.correct) score++;
+    currentIdx++;
+    loadQuestion();
+}
+
+function autoSkip() {
+    questions[currentIdx].userAnswer = null;
+    currentIdx++;
+    loadQuestion();
+}
+
+function skipQuestion() { clearTimer(); autoSkip(); }
+
+// ─────────────────────────────────────────────
+//  RESULTS
+// ─────────────────────────────────────────────
+function showResults() {
+    hide('quiz-screen'); show('results-screen');
+    const pct = Math.round((score / totalQ) * 100);
+    document.getElementById('score-display').textContent = score;
+    document.getElementById('total-display').textContent = totalQ;
+    const badge = document.getElementById('score-pct-badge');
+    badge.textContent = pct + '%';
+    badge.style.background = pct >= 80 ? '#d1fae5' : pct >= 60 ? '#fef9c3' : '#fee2e2';
+    badge.style.color     = pct >= 80 ? '#065f46' : pct >= 60 ? '#78350f' : '#991b1b';
+    const list = document.getElementById('review-list');
+    list.innerHTML = '';
+    questions.forEach((q, i) => renderReviewItem(list, q, i + 1));
+}
+
+function renderReviewItem(container, q, num) {
+    const correct = q.userAnswer !== null && q.userAnswer === q.correct;
+    const skipped = q.userAnswer === null;
+    const cls    = correct ? 'correct' : skipped ? 'skipped' : 'wrong';
+    const badge  = correct ? '<span class="status-badge badge-correct">✓ CORRECT</span>'
+                 : skipped ? '<span class="status-badge badge-skipped">— SKIPPED</span>'
+                 :           '<span class="status-badge badge-wrong">✗ WRONG</span>';
+    let qText;
+    if (q.type === 'series')     qText = `Q${num}: ${q.series.join(', ')} , ?`;
+    else if (q.type === 'speed') qText = `Q${num}: ${q.a} − ${q.b} = ?`;
+    else                         qText = `Q${num}: ${q.a} ${q.op} ${q.b} = ?`;
+
+    const stepsHtml = (q.steps || []).map(line =>
+        line.startsWith('ANSWER:')
+            ? `<div class="ans-line">${line}</div>`
+            : `<div class="step-line">${line}</div>`
+    ).join('');
+
+    const yourLine = !correct
+        ? `<div class="your-line">Your answer: ${q.userAnswer !== null ? q.userAnswer : '(skipped)'}</div>`
+        : '';
+
+    const patternLine = q.pattern
+        ? `<div style="font-size:0.78rem;color:#666;margin-bottom:6px">Pattern: <b>${q.pattern}</b></div>`
+        : '';
+
+    const div = document.createElement('div');
+    div.className = `review-item ${cls}`;
+    div.innerHTML = `
+        <div class="review-header">
+            <div class="review-q">${qText}</div>
+            ${badge}
+        </div>
+        ${patternLine}
+        <div class="calc-steps">
+            <div class="calc-label">📐 Step-by-step working</div>
+            ${stepsHtml}
+            ${yourLine}
+        </div>`;
+    container.appendChild(div);
+}
+
+// ─────────────────────────────────────────────
+//  BONUS ROUND
+// ─────────────────────────────────────────────
+function startBonus() {
+    bonusQuestions = Array.from({ length: 5 }, genQ);
+    bonusIdx = 0; bonusScore = 0;
+    hide('results-screen'); show('bonus-screen');
+    loadBonusQuestion();
+}
+
+function loadBonusQuestion() {
+    if (bonusIdx >= 5) return showBonusResults();
+    const q = bonusQuestions[bonusIdx];
+    document.getElementById('bonus-q-counter').textContent = `Q${bonusIdx+1} / 5`;
+    document.getElementById('bonus-counter-text').textContent = `Question ${bonusIdx+1} of 5`;
+    document.getElementById('bonus-progress').style.width = `${(bonusIdx/5)*100}%`;
+    const pb = document.getElementById('bonus-problem');
+    if (q.type === 'series')     pb.innerHTML = q.series.join(' ,  ') + ' , <span class="q-mark">?</span>';
+    else if (q.type === 'speed') pb.innerHTML = `${q.a}  −  ${q.b}  =`;
+    else                         pb.textContent = `${q.a}  ${q.op}  ${q.b}  =`;
+    document.getElementById('bonus-input').value = '';
+    document.getElementById('bonus-input').focus();
+    const t = SECTION_TIME[section];
+    startBonusTimer(t, () => autoBonusSkip());
+}
+
+function submitBonus() {
+    clearBonusTimer();
+    const val = parseInt(document.getElementById('bonus-input').value);
+    const q = bonusQuestions[bonusIdx];
+    q.userAnswer = isNaN(val) ? null : val;
+    if (q.userAnswer === q.correct) bonusScore++;
+    bonusIdx++;
+    loadBonusQuestion();
+}
+
+function autoBonusSkip() { bonusQuestions[bonusIdx].userAnswer = null; bonusIdx++; loadBonusQuestion(); }
+function skipBonus() { clearBonusTimer(); autoBonusSkip(); }
+
+function showBonusResults() {
+    hide('bonus-screen'); show('bonus-results-screen');
+    document.getElementById('bonus-score-display').textContent = `${bonusScore} / 5`;
+    const list = document.getElementById('bonus-review-list');
+    list.innerHTML = '';
+    bonusQuestions.forEach((q, i) => renderReviewItem(list, q, i + 1));
+}
+
+// ─────────────────────────────────────────────
+//  TIMERS
+// ─────────────────────────────────────────────
+function startTimer(elId, seconds, onExpire) {
+    if (timerInterval) clearInterval(timerInterval);
+    timeLeft = seconds;
+    const el = document.getElementById(elId);
+    el.textContent = timeLeft; el.classList.remove('urgent');
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        el.textContent = timeLeft;
+        const urgentAt = seconds <= 5 ? 2 : seconds <= 10 ? 3 : 10;
+        if (timeLeft <= urgentAt) el.classList.add('urgent');
+        if (timeLeft <= 0) { clearInterval(timerInterval); onExpire(); }
+    }, 1000);
+}
+
+function clearTimer() { if (timerInterval) clearInterval(timerInterval); }
+
+function startBonusTimer(seconds, onExpire) {
+    if (bonusTimerInterval) clearInterval(bonusTimerInterval);
+    bonusTimeLeft = seconds;
+    const el = document.getElementById('bonus-timer');
+    el.textContent = bonusTimeLeft; el.classList.remove('urgent');
+    bonusTimerInterval = setInterval(() => {
+        bonusTimeLeft--;
+        el.textContent = bonusTimeLeft;
+        const urgentAt = seconds <= 5 ? 2 : 10;
+        if (bonusTimeLeft <= urgentAt) el.classList.add('urgent');
+        if (bonusTimeLeft <= 0) { clearInterval(bonusTimerInterval); onExpire(); }
+    }, 1000);
+}
+
+function clearBonusTimer() { if (bonusTimerInterval) clearInterval(bonusTimerInterval); }
+
+// ─────────────────────────────────────────────
+//  UTILS
+// ─────────────────────────────────────────────
+function show(id) { document.getElementById(id).classList.remove('hidden'); }
+function hide(id) { document.getElementById(id).classList.add('hidden'); }
+function restartQuiz() {
+    clearTimer(); clearBonusTimer();
+    ['quiz-screen','results-screen','bonus-screen','bonus-results-screen'].forEach(hide);
+    show('start-screen');
+}
+</script>
+</body>
+</html>
